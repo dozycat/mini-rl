@@ -33,19 +33,39 @@ DASHBOARD_HTML = """
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Mini-RL Dashboard</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
     <script src="https://cdn.plot.ly/plotly-2.27.0.min.js"></script>
     <style>
         :root {
-            --bg-primary: #1a1a2e;
-            --bg-secondary: #16213e;
-            --bg-tertiary: #0f3460;
-            --accent: #e94560;
-            --accent-hover: #ff6b6b;
-            --text-primary: #eee;
-            --text-secondary: #aaa;
-            --border: #333;
-            --success: #4caf50;
-            --warning: #ff9800;
+            --bg-primary: #0c0e14;
+            --bg-secondary: #12151e;
+            --bg-card: #181b27;
+            --bg-card-hover: #1e2233;
+            --bg-input: #1a1d2b;
+            --accent: #6c5ce7;
+            --accent-light: #a29bfe;
+            --accent-glow: rgba(108, 92, 231, 0.15);
+            --accent2: #00cec9;
+            --accent2-light: #55efc4;
+            --accent3: #fd79a8;
+            --accent4: #fdcb6e;
+            --text-primary: #e8e8ef;
+            --text-secondary: #8b8da3;
+            --text-muted: #565874;
+            --border: rgba(255, 255, 255, 0.06);
+            --border-hover: rgba(255, 255, 255, 0.12);
+            --success: #00b894;
+            --warning: #fdcb6e;
+            --danger: #e17055;
+            --glass: rgba(255, 255, 255, 0.03);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --shadow-sm: 0 1px 3px rgba(0,0,0,0.3);
+            --shadow-md: 0 4px 16px rgba(0,0,0,0.3);
+            --shadow-lg: 0 8px 32px rgba(0,0,0,0.4);
+            --radius-sm: 6px;
+            --radius-md: 10px;
+            --radius-lg: 14px;
         }
 
         * {
@@ -55,46 +75,70 @@ DASHBOARD_HTML = """
         }
 
         body {
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
             background: var(--bg-primary);
             color: var(--text-primary);
             min-height: 100vh;
+            overflow: hidden;
         }
 
-        /* Header */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: transparent; }
+        ::-webkit-scrollbar-thumb { background: var(--text-muted); border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: var(--text-secondary); }
+
+        /* ===== HEADER ===== */
         .header {
             background: var(--bg-secondary);
-            padding: 1rem 2rem;
+            padding: 0 1.5rem;
+            height: 52px;
             display: flex;
             align-items: center;
             justify-content: space-between;
             border-bottom: 1px solid var(--border);
-            position: sticky;
-            top: 0;
+            position: relative;
             z-index: 100;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -1px;
+            left: 0;
+            right: 0;
+            height: 1px;
+            background: linear-gradient(90deg, transparent, var(--accent), transparent);
+            opacity: 0.3;
         }
 
         .logo {
             display: flex;
             align-items: center;
-            gap: 0.75rem;
+            gap: 0.6rem;
         }
 
         .logo-icon {
-            width: 32px;
-            height: 32px;
-            background: linear-gradient(135deg, var(--accent), var(--accent-hover));
-            border-radius: 6px;
+            width: 30px;
+            height: 30px;
+            background: linear-gradient(135deg, var(--accent), var(--accent3));
+            border-radius: var(--radius-sm);
             display: flex;
             align-items: center;
             justify-content: center;
-            font-weight: bold;
-            font-size: 1.2rem;
+            font-weight: 700;
+            font-size: 0.7rem;
+            letter-spacing: 0.5px;
+            color: #fff;
+            box-shadow: 0 2px 12px rgba(108, 92, 231, 0.4);
         }
 
         .logo-text {
-            font-size: 1.25rem;
+            font-size: 1rem;
             font-weight: 600;
+            letter-spacing: -0.02em;
+            background: linear-gradient(135deg, var(--text-primary), var(--accent-light));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
         }
 
         .header-controls {
@@ -103,76 +147,155 @@ DASHBOARD_HTML = """
             align-items: center;
         }
 
-        .auto-refresh {
+        .header-btn {
             display: flex;
             align-items: center;
-            gap: 0.5rem;
-            font-size: 0.9rem;
+            gap: 0.4rem;
+            padding: 0.35rem 0.7rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
             color: var(--text-secondary);
+            font-size: 0.75rem;
+            font-family: inherit;
+            cursor: pointer;
+            transition: all 0.2s;
         }
 
-        .auto-refresh input[type="checkbox"] {
-            width: 18px;
-            height: 18px;
-            accent-color: var(--accent);
+        .header-btn:hover {
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
         }
 
-        /* Main Layout */
+        .header-btn.active {
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent-light);
+        }
+
+        .header-btn svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .pulse-dot {
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: var(--success);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.4; }
+        }
+
+        /* ===== LAYOUT ===== */
         .container {
             display: flex;
-            min-height: calc(100vh - 60px);
+            height: calc(100vh - 52px);
         }
 
-        /* Sidebar */
+        /* ===== SIDEBAR ===== */
         .sidebar {
-            width: 280px;
+            width: 260px;
             background: var(--bg-secondary);
             border-right: 1px solid var(--border);
-            padding: 1rem;
-            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
             flex-shrink: 0;
+            transition: width 0.3s ease;
+        }
+
+        .sidebar.collapsed {
+            width: 0;
+            overflow: hidden;
+            border-right: none;
         }
 
         .sidebar-section {
-            margin-bottom: 1.5rem;
+            padding: 1rem 0.75rem;
+        }
+
+        .sidebar-section + .sidebar-section {
+            border-top: 1px solid var(--border);
         }
 
         .sidebar-title {
-            font-size: 0.85rem;
+            font-size: 0.65rem;
             text-transform: uppercase;
-            color: var(--text-secondary);
-            margin-bottom: 0.75rem;
-            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            margin-bottom: 0.6rem;
+            letter-spacing: 1px;
+            font-weight: 600;
+            padding: 0 0.4rem;
         }
 
         .experiment-list {
             list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
         }
 
         .experiment-item {
-            padding: 0.6rem 0.75rem;
-            margin-bottom: 0.25rem;
-            border-radius: 6px;
+            padding: 0.5rem 0.55rem;
+            border-radius: var(--radius-sm);
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s;
             display: flex;
             align-items: center;
             gap: 0.5rem;
+            border: 1px solid transparent;
         }
 
         .experiment-item:hover {
-            background: var(--bg-tertiary);
+            background: var(--glass);
+            border-color: var(--border);
         }
 
         .experiment-item.active {
-            background: var(--accent);
-            color: white;
+            background: var(--accent-glow);
+            border-color: rgba(108, 92, 231, 0.3);
         }
 
         .experiment-checkbox {
+            appearance: none;
+            -webkit-appearance: none;
             width: 16px;
             height: 16px;
-            accent-color: var(--accent);
+            border: 1.5px solid var(--text-muted);
+            border-radius: 4px;
+            cursor: pointer;
+            position: relative;
+            transition: all 0.15s;
+            flex-shrink: 0;
+        }
+
+        .experiment-checkbox:checked {
+            background: var(--accent);
+            border-color: var(--accent);
+        }
+
+        .experiment-checkbox:checked::after {
+            content: '';
+            position: absolute;
+            left: 4px;
+            top: 1px;
+            width: 5px;
+            height: 9px;
+            border: solid white;
+            border-width: 0 2px 2px 0;
+            transform: rotate(45deg);
+        }
+
+        .experiment-color-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            flex-shrink: 0;
         }
 
         .experiment-name {
@@ -180,239 +303,490 @@ DASHBOARD_HTML = """
             overflow: hidden;
             text-overflow: ellipsis;
             white-space: nowrap;
-            font-size: 0.9rem;
+            font-size: 0.8rem;
+            font-weight: 500;
         }
 
-        .experiment-status {
-            width: 8px;
-            height: 8px;
-            border-radius: 50%;
-            background: var(--success);
+        .experiment-meta {
+            font-size: 0.65rem;
+            color: var(--text-muted);
+            font-family: 'JetBrains Mono', monospace;
         }
 
-        .tag-list {
+        /* Metric tags */
+        .tags-scroll {
+            overflow-y: auto;
+            flex: 1;
+            min-height: 0;
+        }
+
+        .metric-group {
+            margin-bottom: 0.6rem;
+        }
+
+        .metric-group-header {
+            display: flex;
+            align-items: center;
+            gap: 0.4rem;
+            padding: 0.3rem 0.4rem;
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--text-secondary);
+            cursor: pointer;
+            border-radius: 4px;
+            transition: background 0.15s;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .metric-group-header:hover {
+            background: var(--glass);
+        }
+
+        .metric-group-header .arrow {
+            font-size: 0.55rem;
+            transition: transform 0.2s;
+            color: var(--text-muted);
+        }
+
+        .metric-group-header.collapsed .arrow {
+            transform: rotate(-90deg);
+        }
+
+        .metric-group-tags {
             display: flex;
             flex-wrap: wrap;
-            gap: 0.5rem;
+            gap: 4px;
+            padding: 0.3rem 0 0 0;
+        }
+
+        .metric-group-tags.hidden {
+            display: none;
         }
 
         .tag-item {
-            padding: 0.4rem 0.75rem;
-            background: var(--bg-tertiary);
-            border-radius: 4px;
-            font-size: 0.8rem;
+            padding: 0.25rem 0.55rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            font-size: 0.68rem;
             cursor: pointer;
-            transition: all 0.2s;
+            transition: all 0.15s;
+            color: var(--text-secondary);
+            font-weight: 500;
         }
 
         .tag-item:hover {
-            background: var(--accent);
+            background: var(--bg-card-hover);
+            border-color: var(--border-hover);
+            color: var(--text-primary);
         }
 
         .tag-item.active {
-            background: var(--accent);
+            background: var(--accent-glow);
+            border-color: var(--accent);
+            color: var(--accent-light);
         }
 
-        /* Main Content */
+        /* ===== MAIN CONTENT ===== */
         .main-content {
             flex: 1;
-            padding: 1.5rem;
-            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+            min-width: 0;
         }
 
-        .tab-bar {
+        /* Toolbar */
+        .toolbar {
             display: flex;
-            gap: 0.25rem;
-            margin-bottom: 1.5rem;
+            align-items: center;
+            gap: 0.5rem;
+            padding: 0.6rem 1.25rem;
+            background: var(--bg-secondary);
             border-bottom: 1px solid var(--border);
-            padding-bottom: 0.5rem;
+            flex-shrink: 0;
+        }
+
+        .tab-pills {
+            display: flex;
+            gap: 2px;
+            background: var(--bg-card);
+            border-radius: var(--radius-sm);
+            padding: 2px;
+            border: 1px solid var(--border);
         }
 
         .tab {
-            padding: 0.6rem 1.25rem;
+            padding: 0.35rem 0.85rem;
             background: transparent;
             border: none;
             color: var(--text-secondary);
             cursor: pointer;
-            font-size: 0.95rem;
-            border-radius: 6px 6px 0 0;
-            transition: all 0.2s;
+            font-size: 0.78rem;
+            font-weight: 500;
+            font-family: inherit;
+            border-radius: 4px;
+            transition: all 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 0.35rem;
         }
 
         .tab:hover {
             color: var(--text-primary);
-            background: var(--bg-tertiary);
         }
 
         .tab.active {
-            color: var(--accent);
-            background: var(--bg-tertiary);
-            border-bottom: 2px solid var(--accent);
+            color: var(--text-primary);
+            background: var(--accent);
+            box-shadow: 0 1px 4px rgba(108, 92, 231, 0.4);
         }
 
-        /* Charts */
+        .tab svg {
+            width: 14px;
+            height: 14px;
+        }
+
+        .toolbar-spacer { flex: 1; }
+
+        .toolbar-group {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            padding: 0.3rem 0.7rem;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-sm);
+        }
+
+        .toolbar-group label {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .toolbar-group input[type="range"] {
+            width: 100px;
+            height: 4px;
+            -webkit-appearance: none;
+            appearance: none;
+            background: var(--bg-primary);
+            border-radius: 2px;
+            outline: none;
+        }
+
+        .toolbar-group input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            width: 14px;
+            height: 14px;
+            background: var(--accent);
+            border-radius: 50%;
+            cursor: pointer;
+            box-shadow: 0 0 6px rgba(108, 92, 231, 0.5);
+        }
+
+        .smoothing-val {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.72rem;
+            color: var(--accent-light);
+            min-width: 28px;
+            text-align: right;
+        }
+
+        /* Content area */
+        .content-scroll {
+            flex: 1;
+            overflow-y: auto;
+            padding: 1rem 1.25rem;
+        }
+
+        /* ===== SUMMARY CARDS ===== */
+        .summary-strip {
+            display: flex;
+            gap: 0.6rem;
+            margin-bottom: 1rem;
+            overflow-x: auto;
+            padding-bottom: 4px;
+        }
+
+        .summary-card {
+            flex: 0 0 auto;
+            min-width: 150px;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            border-radius: var(--radius-md);
+            padding: 0.7rem 0.9rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.3rem;
+            transition: all 0.2s;
+        }
+
+        .summary-card:hover {
+            border-color: var(--border-hover);
+            background: var(--bg-card-hover);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .summary-label {
+            font-size: 0.65rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .summary-value {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 1.15rem;
+            font-weight: 600;
+        }
+
+        .summary-change {
+            font-size: 0.65rem;
+            font-family: 'JetBrains Mono', monospace;
+        }
+
+        .summary-change.positive { color: var(--success); }
+        .summary-change.negative { color: var(--danger); }
+        .summary-change.neutral { color: var(--text-muted); }
+
+        .summary-sparkline {
+            height: 24px;
+            margin-top: 2px;
+        }
+
+        /* ===== CHART GRID ===== */
         .charts-container {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
-            gap: 1.5rem;
+            grid-template-columns: repeat(auto-fit, minmax(460px, 1fr));
+            gap: 0.75rem;
         }
 
         .chart-card {
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            padding: 1rem;
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
             border: 1px solid var(--border);
+            overflow: hidden;
+            transition: all 0.2s;
         }
 
-        .chart-title {
-            font-size: 1rem;
-            margin-bottom: 0.75rem;
-            color: var(--text-primary);
+        .chart-card:hover {
+            border-color: var(--border-hover);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .chart-header {
+            padding: 0.65rem 0.85rem 0.4rem;
             display: flex;
             justify-content: space-between;
             align-items: center;
         }
 
-        .chart-controls {
-            display: flex;
-            gap: 0.5rem;
+        .chart-title {
+            font-size: 0.78rem;
+            font-weight: 600;
+            color: var(--text-primary);
+            letter-spacing: -0.01em;
         }
 
-        .chart-btn {
-            padding: 0.25rem 0.5rem;
-            background: var(--bg-tertiary);
+        .chart-actions {
+            display: flex;
+            gap: 2px;
+            opacity: 0;
+            transition: opacity 0.15s;
+        }
+
+        .chart-card:hover .chart-actions {
+            opacity: 1;
+        }
+
+        .chart-action-btn {
+            padding: 0.2rem 0.4rem;
+            background: transparent;
             border: none;
-            color: var(--text-secondary);
+            color: var(--text-muted);
             cursor: pointer;
             border-radius: 4px;
-            font-size: 0.75rem;
+            font-size: 0.68rem;
+            font-family: inherit;
+            transition: all 0.15s;
         }
 
-        .chart-btn:hover {
-            background: var(--accent);
-            color: white;
+        .chart-action-btn:hover {
+            background: var(--glass);
+            color: var(--text-primary);
         }
 
         .chart {
-            height: 300px;
+            height: 260px;
+            padding: 0 0.5rem 0.25rem;
         }
 
-        /* Config Panel */
+        /* ===== CONFIG PANEL ===== */
         .config-panel {
-            background: var(--bg-secondary);
-            border-radius: 8px;
-            padding: 1.5rem;
-            border: 1px solid var(--border);
-        }
-
-        .config-title {
-            font-size: 1.1rem;
-            margin-bottom: 1rem;
-            padding-bottom: 0.5rem;
-            border-bottom: 1px solid var(--border);
-        }
-
-        .config-grid {
-            display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            display: flex;
+            flex-direction: column;
             gap: 1rem;
         }
 
-        .config-item {
+        .config-card {
+            background: var(--bg-card);
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border);
+            overflow: hidden;
+        }
+
+        .config-card-header {
+            padding: 0.65rem 0.85rem;
             display: flex;
-            flex-direction: column;
-            gap: 0.25rem;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--glass);
+            border-bottom: 1px solid var(--border);
         }
 
-        .config-label {
-            font-size: 0.85rem;
+        .config-card-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+        }
+
+        .config-card-name {
+            font-size: 0.82rem;
+            font-weight: 600;
+        }
+
+        .config-table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        .config-table tr {
+            border-bottom: 1px solid var(--border);
+            transition: background 0.1s;
+        }
+
+        .config-table tr:last-child {
+            border-bottom: none;
+        }
+
+        .config-table tr:hover {
+            background: var(--glass);
+        }
+
+        .config-table td {
+            padding: 0.45rem 0.85rem;
+            font-size: 0.78rem;
+        }
+
+        .config-table td:first-child {
             color: var(--text-secondary);
+            font-weight: 500;
+            width: 40%;
         }
 
-        .config-value {
-            font-family: 'Consolas', monospace;
-            color: var(--accent);
+        .config-table td:last-child {
+            font-family: 'JetBrains Mono', monospace;
+            font-size: 0.73rem;
+            color: var(--accent-light);
         }
 
-        /* Histogram View */
+        /* ===== HISTOGRAM VIEW ===== */
         .histogram-grid {
             display: grid;
             grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-            gap: 1.5rem;
+            gap: 0.75rem;
         }
 
-        /* Loading & Empty States */
-        .loading, .empty-state {
+        /* ===== EMPTY STATES ===== */
+        .empty-state {
             display: flex;
             flex-direction: column;
             align-items: center;
             justify-content: center;
-            min-height: 400px;
-            color: var(--text-secondary);
+            min-height: 350px;
+            color: var(--text-muted);
             gap: 1rem;
         }
 
+        .empty-icon {
+            width: 64px;
+            height: 64px;
+            border-radius: 50%;
+            background: var(--bg-card);
+            border: 1px solid var(--border);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .empty-icon svg {
+            width: 28px;
+            height: 28px;
+            opacity: 0.4;
+        }
+
+        .empty-state p {
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .empty-state .empty-hint {
+            font-size: 0.72rem;
+            color: var(--text-muted);
+            max-width: 280px;
+            text-align: center;
+            line-height: 1.5;
+        }
+
+        /* ===== LOADING ===== */
         .loading-spinner {
-            width: 40px;
-            height: 40px;
-            border: 3px solid var(--border);
+            width: 28px;
+            height: 28px;
+            border: 2px solid var(--border);
             border-top-color: var(--accent);
             border-radius: 50%;
-            animation: spin 1s linear infinite;
+            animation: spin 0.8s linear infinite;
         }
 
         @keyframes spin {
             to { transform: rotate(360deg); }
         }
 
-        /* Smoothing slider */
-        .smoothing-control {
-            display: flex;
-            align-items: center;
-            gap: 0.75rem;
-            padding: 0.75rem 1rem;
-            background: var(--bg-secondary);
-            border-radius: 6px;
-            margin-bottom: 1rem;
-        }
-
-        .smoothing-control label {
-            font-size: 0.9rem;
-            color: var(--text-secondary);
-        }
-
-        .smoothing-control input[type="range"] {
-            width: 150px;
-            accent-color: var(--accent);
-        }
-
-        .smoothing-value {
-            font-family: monospace;
-            color: var(--accent);
-            min-width: 40px;
-        }
-
-        /* Responsive */
+        /* ===== RESPONSIVE ===== */
         @media (max-width: 900px) {
-            .sidebar {
-                width: 220px;
-            }
-
-            .charts-container {
-                grid-template-columns: 1fr;
-            }
+            .sidebar { width: 220px; }
+            .charts-container { grid-template-columns: 1fr; }
+            .summary-strip { flex-wrap: wrap; }
         }
 
         @media (max-width: 600px) {
-            .container {
-                flex-direction: column;
-            }
-
+            .container { flex-direction: column; }
             .sidebar {
                 width: 100%;
                 border-right: none;
                 border-bottom: 1px solid var(--border);
+                max-height: 200px;
             }
+        }
+
+        /* ===== ANIMATIONS ===== */
+        .fade-in {
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(6px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .tab-content {
+            animation: fadeIn 0.2s ease;
         }
     </style>
 </head>
@@ -423,60 +797,90 @@ DASHBOARD_HTML = """
             <span class="logo-text">Mini-RL Dashboard</span>
         </div>
         <div class="header-controls">
-            <label class="auto-refresh">
-                <input type="checkbox" id="autoRefresh" checked>
-                Auto-refresh (5s)
-            </label>
+            <button class="header-btn" id="toggleSidebar" title="Toggle sidebar">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 12h18M3 6h18M3 18h18"/></svg>
+            </button>
+            <button class="header-btn active" id="autoRefreshBtn">
+                <span class="pulse-dot"></span>
+                Live
+            </button>
         </div>
     </header>
 
     <div class="container">
-        <aside class="sidebar">
+        <aside class="sidebar" id="sidebar">
             <div class="sidebar-section">
                 <div class="sidebar-title">Experiments</div>
                 <ul class="experiment-list" id="experimentList">
-                    <li class="loading">Loading...</li>
+                    <li style="padding: 1rem; color: var(--text-muted); font-size: 0.8rem;">Loading...</li>
                 </ul>
             </div>
 
-            <div class="sidebar-section" id="tagsSection" style="display: none;">
+            <div class="sidebar-section tags-scroll" id="tagsSection" style="display: none;">
                 <div class="sidebar-title">Metrics</div>
-                <div class="tag-list" id="tagList"></div>
+                <div id="tagList"></div>
             </div>
         </aside>
 
         <main class="main-content">
-            <div class="tab-bar">
-                <button class="tab active" data-tab="scalars">Scalars</button>
-                <button class="tab" data-tab="histograms">Histograms</button>
-                <button class="tab" data-tab="config">Config</button>
-            </div>
-
-            <div id="scalarsTab" class="tab-content">
-                <div class="smoothing-control">
-                    <label>Smoothing:</label>
+            <div class="toolbar">
+                <div class="tab-pills">
+                    <button class="tab active" data-tab="scalars">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                        Scalars
+                    </button>
+                    <button class="tab" data-tab="histograms">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>
+                        Histograms
+                    </button>
+                    <button class="tab" data-tab="config">
+                        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m-7-3.5l5.2-3m1.6-.9L17 3.5m5 8.5h-6m-6 0H4m13.5-7L12 8.5m-1.6.9L5 12.5"/></svg>
+                        Config
+                    </button>
+                </div>
+                <div class="toolbar-spacer"></div>
+                <div class="toolbar-group" id="smoothingGroup">
+                    <label>Smoothing</label>
                     <input type="range" id="smoothingSlider" min="0" max="0.99" step="0.01" value="0.6">
-                    <span class="smoothing-value" id="smoothingValue">0.6</span>
-                </div>
-                <div class="charts-container" id="scalarCharts">
-                    <div class="empty-state">
-                        <p>Select an experiment to view metrics</p>
-                    </div>
+                    <span class="smoothing-val" id="smoothingValue">0.60</span>
                 </div>
             </div>
 
-            <div id="histogramsTab" class="tab-content" style="display: none;">
-                <div class="histogram-grid" id="histogramCharts">
-                    <div class="empty-state">
-                        <p>Select an experiment to view histograms</p>
+            <div class="content-scroll">
+                <div id="scalarsTab" class="tab-content">
+                    <div id="summaryStrip" class="summary-strip" style="display: none;"></div>
+                    <div class="charts-container" id="scalarCharts">
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <div class="empty-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg>
+                            </div>
+                            <p>No experiments selected</p>
+                            <span class="empty-hint">Select one or more experiments from the sidebar to visualize training metrics.</span>
+                        </div>
                     </div>
                 </div>
-            </div>
 
-            <div id="configTab" class="tab-content" style="display: none;">
-                <div class="config-panel" id="configPanel">
-                    <div class="empty-state">
-                        <p>Select an experiment to view configuration</p>
+                <div id="histogramsTab" class="tab-content" style="display: none;">
+                    <div class="histogram-grid" id="histogramCharts">
+                        <div class="empty-state" style="grid-column: 1/-1;">
+                            <div class="empty-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg>
+                            </div>
+                            <p>No histogram data</p>
+                            <span class="empty-hint">Enable --log-gradients or --log-weights during training to see parameter distribution histograms.</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="configTab" class="tab-content" style="display: none;">
+                    <div class="config-panel" id="configPanel">
+                        <div class="empty-state">
+                            <div class="empty-icon">
+                                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6m-7-3.5l5.2-3m1.6-.9L17 3.5m5 8.5h-6m-6 0H4m13.5-7L12 8.5m-1.6.9L5 12.5"/></svg>
+                            </div>
+                            <p>No experiment selected</p>
+                            <span class="empty-hint">Select an experiment to view its hyperparameters and training configuration.</span>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -490,37 +894,57 @@ DASHBOARD_HTML = """
         let currentTab = 'scalars';
         let smoothing = 0.6;
         let refreshInterval = null;
+        let autoRefresh = true;
+        let cachedScalarData = {};
 
-        // Colors for multiple experiments
+        // Color palette
         const colors = [
-            '#e94560', '#4ecdc4', '#ffe66d', '#95e1d3', '#f38181',
-            '#aa96da', '#fcbad3', '#a8d8ea', '#ffb6b9', '#fae3d9'
+            '#6c5ce7', '#00cec9', '#fd79a8', '#fdcb6e', '#e17055',
+            '#55efc4', '#a29bfe', '#fab1a0', '#74b9ff', '#ffeaa7'
         ];
 
-        // Plotly layout defaults
+        const colorRGBA = [
+            [108,92,231], [0,206,201], [253,121,168], [253,203,110], [225,112,85],
+            [85,239,196], [162,155,254], [250,177,160], [116,185,255], [255,234,167]
+        ];
+
+        // Plotly layout
         const layoutDefaults = {
             paper_bgcolor: 'rgba(0,0,0,0)',
             plot_bgcolor: 'rgba(0,0,0,0)',
-            font: { color: '#eee', family: 'Segoe UI, sans-serif' },
-            margin: { t: 30, r: 30, b: 40, l: 50 },
+            font: { color: '#8b8da3', family: 'Inter, sans-serif', size: 11 },
+            margin: { t: 10, r: 16, b: 36, l: 48 },
             xaxis: {
-                gridcolor: '#333',
-                zerolinecolor: '#444',
-                title: { text: 'Step' }
+                gridcolor: 'rgba(255,255,255,0.04)',
+                zerolinecolor: 'rgba(255,255,255,0.06)',
+                title: { text: 'Step', font: { size: 10, color: '#565874' } },
+                tickfont: { size: 10 }
             },
             yaxis: {
-                gridcolor: '#333',
-                zerolinecolor: '#444'
+                gridcolor: 'rgba(255,255,255,0.04)',
+                zerolinecolor: 'rgba(255,255,255,0.06)',
+                tickfont: { size: 10 }
             },
             legend: {
                 orientation: 'h',
-                y: 1.1,
-                bgcolor: 'rgba(0,0,0,0)'
+                y: 1.12,
+                x: 0,
+                bgcolor: 'rgba(0,0,0,0)',
+                font: { size: 10 }
             },
-            hovermode: 'x unified'
+            hovermode: 'x unified',
+            hoverlabel: {
+                bgcolor: '#1e2233',
+                bordercolor: 'rgba(255,255,255,0.1)',
+                font: { family: 'JetBrains Mono, monospace', size: 11, color: '#e8e8ef' }
+            }
         };
 
-        // Exponential moving average smoothing
+        const plotConfig = {
+            responsive: true,
+            displayModeBar: false
+        };
+
         function smoothData(data, factor) {
             if (factor === 0 || data.length === 0) return data;
             const smoothed = [data[0]];
@@ -530,7 +954,17 @@ DASHBOARD_HTML = """
             return smoothed;
         }
 
-        // Fetch experiments list
+        function formatNumber(n) {
+            if (n === undefined || n === null) return '--';
+            const abs = Math.abs(n);
+            if (abs === 0) return '0';
+            if (abs >= 1000) return n.toFixed(0);
+            if (abs >= 1) return n.toFixed(3);
+            if (abs >= 0.001) return n.toFixed(4);
+            return n.toExponential(2);
+        }
+
+        // Fetch experiments
         async function fetchExperiments() {
             try {
                 const response = await fetch('/api/experiments');
@@ -541,11 +975,10 @@ DASHBOARD_HTML = """
             }
         }
 
-        // Render experiment list
         function renderExperimentList() {
             const list = document.getElementById('experimentList');
             if (experiments.length === 0) {
-                list.innerHTML = '<li class="empty-state" style="min-height: auto; padding: 1rem;"><p>No experiments found</p></li>';
+                list.innerHTML = '<li style="padding: 1.5rem; color: var(--text-muted); font-size: 0.8rem; text-align: center;">No experiments found</li>';
                 return;
             }
 
@@ -555,23 +988,20 @@ DASHBOARD_HTML = """
                     <input type="checkbox" class="experiment-checkbox"
                            ${selectedExperiments.has(exp) ? 'checked' : ''}
                            onchange="toggleExperiment('${exp}')">
+                    <span class="experiment-color-dot" style="background: ${colors[i % colors.length]};"></span>
                     <span class="experiment-name">${exp}</span>
-                    <span class="experiment-status"></span>
                 </li>
             `).join('');
 
-            // Click handler for selecting experiment
             list.querySelectorAll('.experiment-item').forEach(item => {
                 item.addEventListener('click', (e) => {
                     if (e.target.type !== 'checkbox') {
-                        const exp = item.dataset.experiment;
-                        toggleExperiment(exp);
+                        toggleExperiment(item.dataset.experiment);
                     }
                 });
             });
         }
 
-        // Toggle experiment selection
         function toggleExperiment(exp) {
             if (selectedExperiments.has(exp)) {
                 selectedExperiments.delete(exp);
@@ -582,17 +1012,31 @@ DASHBOARD_HTML = """
             loadData();
         }
 
-        // Load data for selected experiments
         async function loadData() {
             if (selectedExperiments.size === 0) {
-                document.getElementById('scalarCharts').innerHTML = '<div class="empty-state"><p>Select an experiment to view metrics</p></div>';
-                document.getElementById('histogramCharts').innerHTML = '<div class="empty-state"><p>Select an experiment to view histograms</p></div>';
-                document.getElementById('configPanel').innerHTML = '<div class="empty-state"><p>Select an experiment to view configuration</p></div>';
+                document.getElementById('summaryStrip').style.display = 'none';
+                document.getElementById('scalarCharts').innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><polyline points="22 12 18 12 15 21 9 3 6 12 2 12"/></svg></div>
+                        <p>No experiments selected</p>
+                        <span class="empty-hint">Select one or more experiments from the sidebar to visualize training metrics.</span>
+                    </div>`;
+                document.getElementById('histogramCharts').innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></div>
+                        <p>No histogram data</p>
+                        <span class="empty-hint">Enable --log-gradients or --log-weights during training.</span>
+                    </div>`;
+                document.getElementById('configPanel').innerHTML = `
+                    <div class="empty-state">
+                        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="12" cy="12" r="3"/><path d="M12 1v6m0 6v6"/></svg></div>
+                        <p>No experiment selected</p>
+                        <span class="empty-hint">Select an experiment to view configuration.</span>
+                    </div>`;
                 document.getElementById('tagsSection').style.display = 'none';
                 return;
             }
 
-            // Load scalars
             const scalarData = {};
             const configData = {};
             const histogramData = {};
@@ -600,30 +1044,28 @@ DASHBOARD_HTML = """
 
             for (const exp of selectedExperiments) {
                 try {
-                    // Fetch scalars
-                    const scalarResponse = await fetch(`/api/scalars/${exp}`);
-                    scalarData[exp] = await scalarResponse.json();
+                    const [scalarResp, configResp, histResp] = await Promise.all([
+                        fetch(`/api/scalars/${exp}`),
+                        fetch(`/api/config/${exp}`),
+                        fetch(`/api/histograms/${exp}`)
+                    ]);
+                    scalarData[exp] = await scalarResp.json();
+                    configData[exp] = await configResp.json();
+                    histogramData[exp] = await histResp.json();
                     Object.keys(scalarData[exp]).forEach(tag => allTags.add(tag));
-
-                    // Fetch config
-                    const configResponse = await fetch(`/api/config/${exp}`);
-                    configData[exp] = await configResponse.json();
-
-                    // Fetch histograms
-                    const histResponse = await fetch(`/api/histograms/${exp}`);
-                    histogramData[exp] = await histResponse.json();
                 } catch (error) {
-                    console.error(`Error loading data for ${exp}:`, error);
+                    console.error(`Error loading ${exp}:`, error);
                 }
             }
 
+            cachedScalarData = scalarData;
             renderTags(allTags);
+            renderSummary(scalarData);
             renderScalars(scalarData);
             renderConfig(configData);
             renderHistograms(histogramData);
         }
 
-        // Render metric tags
         function renderTags(tags) {
             const section = document.getElementById('tagsSection');
             const list = document.getElementById('tagList');
@@ -632,27 +1074,87 @@ DASHBOARD_HTML = """
                 section.style.display = 'none';
                 return;
             }
-
             section.style.display = 'block';
 
-            // Group tags by prefix
             const groups = {};
             for (const tag of tags) {
-                const prefix = tag.split('/')[0];
+                const parts = tag.split('/');
+                const prefix = parts.length > 1 ? parts[0] : 'other';
                 if (!groups[prefix]) groups[prefix] = [];
                 groups[prefix].push(tag);
             }
 
-            list.innerHTML = Object.entries(groups).map(([prefix, tags]) =>
-                tags.map(tag => `<span class="tag-item" data-tag="${tag}">${tag.split('/').pop()}</span>`).join('')
-            ).join('');
+            list.innerHTML = Object.entries(groups).map(([prefix, tags]) => `
+                <div class="metric-group">
+                    <div class="metric-group-header" onclick="this.classList.toggle('collapsed'); this.nextElementSibling.classList.toggle('hidden');">
+                        <span class="arrow">&#9660;</span>
+                        ${prefix}
+                        <span style="color: var(--text-muted); font-weight: 400; font-size: 0.6rem;">(${tags.length})</span>
+                    </div>
+                    <div class="metric-group-tags">
+                        ${tags.map(tag => {
+                            const shortName = tag.split('/').pop();
+                            return `<span class="tag-item" data-tag="${tag}" onclick="scrollToChart('${tag}')">${shortName}</span>`;
+                        }).join('')}
+                    </div>
+                </div>
+            `).join('');
         }
 
-        // Render scalar charts
+        function scrollToChart(tag) {
+            const chartId = `chart-${tag.replace(/\\//g, '-')}`;
+            const el = document.getElementById(chartId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.parentElement.style.borderColor = 'var(--accent)';
+                setTimeout(() => { el.parentElement.style.borderColor = ''; }, 1500);
+            }
+        }
+
+        function renderSummary(data) {
+            const strip = document.getElementById('summaryStrip');
+            const expList = Array.from(selectedExperiments);
+
+            const keyMetrics = ['train/loss', 'train/accuracy', 'train/reward_mean', 'train/gradient_norm', 'train/lr'];
+            const displayNames = { 'train/loss': 'Loss', 'train/accuracy': 'Accuracy', 'train/reward_mean': 'Reward', 'train/gradient_norm': 'Grad Norm', 'train/lr': 'Learning Rate' };
+            const metricColors = { 'train/loss': '#fd79a8', 'train/accuracy': '#00cec9', 'train/reward_mean': '#fdcb6e', 'train/gradient_norm': '#e17055', 'train/lr': '#a29bfe' };
+
+            const cards = [];
+            for (const metric of keyMetrics) {
+                for (const exp of expList) {
+                    if (data[exp] && data[exp][metric]) {
+                        const values = data[exp][metric];
+                        if (values.length === 0) continue;
+                        const latest = values[values.length - 1].value;
+                        const first = values[0].value;
+                        const change = latest - first;
+                        const changeSign = change > 0 ? '+' : '';
+                        const changeClass = metric.includes('loss') ? (change < 0 ? 'positive' : 'negative') : (change > 0 ? 'positive' : change < 0 ? 'negative' : 'neutral');
+
+                        const sparkVals = values.map(v => v.value);
+                        const label = expList.length > 1 ? `${displayNames[metric] || metric} (${exp})` : (displayNames[metric] || metric);
+
+                        cards.push(`
+                            <div class="summary-card fade-in">
+                                <span class="summary-label">${label}</span>
+                                <span class="summary-value" style="color: ${metricColors[metric] || 'var(--text-primary)'};">${formatNumber(latest)}</span>
+                                <span class="summary-change ${changeClass}">${changeSign}${formatNumber(change)} from start</span>
+                            </div>
+                        `);
+                    }
+                }
+            }
+
+            if (cards.length > 0) {
+                strip.style.display = 'flex';
+                strip.innerHTML = cards.join('');
+            } else {
+                strip.style.display = 'none';
+            }
+        }
+
         function renderScalars(data) {
             const container = document.getElementById('scalarCharts');
-
-            // Group metrics by tag
             const tagData = {};
             const expList = Array.from(selectedExperiments);
 
@@ -664,24 +1166,24 @@ DASHBOARD_HTML = """
             }
 
             if (Object.keys(tagData).length === 0) {
-                container.innerHTML = '<div class="empty-state"><p>No scalar data available</p></div>';
+                container.innerHTML = '<div class="empty-state" style="grid-column:1/-1;"><p>No scalar data available</p></div>';
                 return;
             }
 
-            // Create charts
-            container.innerHTML = Object.keys(tagData).map(tag => `
-                <div class="chart-card">
-                    <div class="chart-title">
-                        <span>${tag}</span>
-                        <div class="chart-controls">
-                            <button class="chart-btn" onclick="downloadChart('chart-${tag.replace(/\\//g, '-')}')">Download</button>
+            container.innerHTML = Object.keys(tagData).map(tag => {
+                const chartId = tag.replace(/\\//g, '-');
+                return `
+                <div class="chart-card fade-in">
+                    <div class="chart-header">
+                        <span class="chart-title">${tag}</span>
+                        <div class="chart-actions">
+                            <button class="chart-action-btn" onclick="downloadChart('chart-${chartId}')" title="Download PNG">PNG</button>
                         </div>
                     </div>
-                    <div class="chart" id="chart-${tag.replace(/\\//g, '-')}"></div>
-                </div>
-            `).join('');
+                    <div class="chart" id="chart-${chartId}"></div>
+                </div>`;
+            }).join('');
 
-            // Plot each metric
             for (const [tag, expData] of Object.entries(tagData)) {
                 const traces = [];
                 let colorIdx = 0;
@@ -692,28 +1194,32 @@ DASHBOARD_HTML = """
                         const steps = values.map(v => v.step);
                         const rawValues = values.map(v => v.value);
                         const smoothedValues = smoothData(rawValues, smoothing);
+                        const ci = experiments.indexOf(exp) % colors.length;
+                        const rgb = colorRGBA[ci];
 
-                        // Smoothed line
+                        // Gradient fill under smoothed line
                         traces.push({
                             x: steps,
                             y: smoothedValues,
                             name: exp,
                             type: 'scatter',
                             mode: 'lines',
-                            line: { color: colors[colorIdx % colors.length], width: 2 }
+                            line: { color: colors[ci], width: 2.5, shape: 'spline' },
+                            fill: 'tozeroy',
+                            fillcolor: `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.06)`,
+                            hovertemplate: '%{y:.4f}<extra></extra>'
                         });
 
-                        // Raw data (faded)
                         if (smoothing > 0) {
                             traces.push({
                                 x: steps,
                                 y: rawValues,
                                 name: `${exp} (raw)`,
                                 type: 'scatter',
-                                mode: 'lines',
-                                line: { color: colors[colorIdx % colors.length], width: 1, opacity: 0.3 },
-                                opacity: 0.3,
-                                showlegend: false
+                                mode: 'markers',
+                                marker: { color: `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.25)`, size: 3 },
+                                showlegend: false,
+                                hoverinfo: 'skip'
                             });
                         }
                         colorIdx++;
@@ -722,103 +1228,99 @@ DASHBOARD_HTML = """
 
                 const chartId = `chart-${tag.replace(/\\//g, '-')}`;
                 Plotly.newPlot(chartId, traces, {
-                    ...layoutDefaults,
-                    title: null
-                }, { responsive: true });
+                    ...layoutDefaults
+                }, plotConfig);
             }
         }
 
-        // Render histograms
         function renderHistograms(data) {
             const container = document.getElementById('histogramCharts');
-
-            // Get all histogram tags
             const allTags = new Set();
             for (const [exp, histograms] of Object.entries(data)) {
                 Object.keys(histograms).forEach(tag => allTags.add(tag));
             }
 
             if (allTags.size === 0) {
-                container.innerHTML = '<div class="empty-state"><p>No histogram data available</p></div>';
+                container.innerHTML = `
+                    <div class="empty-state" style="grid-column: 1/-1;">
+                        <div class="empty-icon"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="12" width="4" height="9"/><rect x="10" y="7" width="4" height="14"/><rect x="17" y="3" width="4" height="18"/></svg></div>
+                        <p>No histogram data available</p>
+                        <span class="empty-hint">Enable --log-gradients or --log-weights during training to see parameter distribution histograms.</span>
+                    </div>`;
                 return;
             }
 
-            // Create charts for each tag (showing latest histogram)
             container.innerHTML = Array.from(allTags).map(tag => `
-                <div class="chart-card">
-                    <div class="chart-title">${tag}</div>
+                <div class="chart-card fade-in">
+                    <div class="chart-header">
+                        <span class="chart-title">${tag}</span>
+                    </div>
                     <div class="chart" id="hist-${tag.replace(/\\//g, '-')}"></div>
                 </div>
             `).join('');
 
-            // Plot histograms
             for (const tag of allTags) {
                 const traces = [];
                 let colorIdx = 0;
-
                 for (const [exp, histograms] of Object.entries(data)) {
                     if (histograms[tag] && histograms[tag].length > 0) {
-                        // Get latest histogram
                         const latest = histograms[tag][histograms[tag].length - 1];
-
+                        const ci = experiments.indexOf(exp) % colors.length;
+                        const rgb = colorRGBA[ci];
                         traces.push({
                             x: latest.bin_edges.slice(0, -1),
                             y: latest.histogram,
                             name: `${exp} (step ${latest.step})`,
                             type: 'bar',
                             marker: {
-                                color: colors[colorIdx % colors.length],
-                                opacity: 0.7
+                                color: `rgba(${rgb[0]},${rgb[1]},${rgb[2]},0.6)`,
+                                line: { color: colors[ci], width: 1 }
                             }
                         });
                         colorIdx++;
                     }
                 }
 
-                const chartId = `hist-${tag.replace(/\\//g, '-')}`;
-                Plotly.newPlot(chartId, traces, {
+                Plotly.newPlot(`hist-${tag.replace(/\\//g, '-')}`, traces, {
                     ...layoutDefaults,
                     barmode: 'overlay',
-                    xaxis: { ...layoutDefaults.xaxis, title: { text: 'Value' } },
-                    yaxis: { ...layoutDefaults.yaxis, title: { text: 'Count' } }
-                }, { responsive: true });
+                    bargap: 0.05,
+                    xaxis: { ...layoutDefaults.xaxis, title: { text: 'Value', font: { size: 10, color: '#565874' } } },
+                    yaxis: { ...layoutDefaults.yaxis, title: { text: 'Count', font: { size: 10, color: '#565874' } } }
+                }, plotConfig);
             }
         }
 
-        // Render config panel
         function renderConfig(data) {
             const panel = document.getElementById('configPanel');
-
             const expList = Array.from(selectedExperiments);
+
             if (expList.length === 0) {
-                panel.innerHTML = '<div class="empty-state"><p>Select an experiment to view configuration</p></div>';
+                panel.innerHTML = '<div class="empty-state"><p>No experiment selected</p></div>';
                 return;
             }
 
-            panel.innerHTML = expList.map(exp => {
+            panel.innerHTML = expList.map((exp, i) => {
                 const config = data[exp] || {};
+                const ci = experiments.indexOf(exp) % colors.length;
+                const rows = Object.entries(config).map(([key, value]) =>
+                    `<tr><td>${key}</td><td>${JSON.stringify(value)}</td></tr>`
+                ).join('');
+
                 return `
-                    <div class="config-title">${exp}</div>
-                    <div class="config-grid">
-                        ${Object.entries(config).map(([key, value]) => `
-                            <div class="config-item">
-                                <span class="config-label">${key}</span>
-                                <span class="config-value">${JSON.stringify(value)}</span>
-                            </div>
-                        `).join('')}
+                    <div class="config-card fade-in">
+                        <div class="config-card-header">
+                            <span class="config-card-dot" style="background: ${colors[ci]};"></span>
+                            <span class="config-card-name">${exp}</span>
+                        </div>
+                        <table class="config-table">${rows}</table>
                     </div>
                 `;
-            }).join('<hr style="margin: 1.5rem 0; border-color: var(--border);">');
+            }).join('');
         }
 
-        // Download chart as image
         function downloadChart(chartId) {
-            Plotly.downloadImage(chartId, {
-                format: 'png',
-                width: 1200,
-                height: 600,
-                filename: chartId
-            });
+            Plotly.downloadImage(chartId, { format: 'png', width: 1200, height: 600, filename: chartId });
         }
 
         // Tab switching
@@ -826,44 +1328,54 @@ DASHBOARD_HTML = """
             tab.addEventListener('click', () => {
                 document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
                 tab.classList.add('active');
-
                 currentTab = tab.dataset.tab;
-                document.querySelectorAll('.tab-content').forEach(content => {
-                    content.style.display = 'none';
-                });
+                document.querySelectorAll('.tab-content').forEach(c => c.style.display = 'none');
                 document.getElementById(`${currentTab}Tab`).style.display = 'block';
+
+                const sg = document.getElementById('smoothingGroup');
+                sg.style.display = currentTab === 'scalars' ? 'flex' : 'none';
             });
         });
 
-        // Smoothing slider
+        // Smoothing
         document.getElementById('smoothingSlider').addEventListener('input', (e) => {
             smoothing = parseFloat(e.target.value);
             document.getElementById('smoothingValue').textContent = smoothing.toFixed(2);
-            loadData();
+            if (Object.keys(cachedScalarData).length > 0) {
+                renderScalars(cachedScalarData);
+                renderSummary(cachedScalarData);
+            }
         });
 
-        // Auto-refresh toggle
-        document.getElementById('autoRefresh').addEventListener('change', (e) => {
-            if (e.target.checked) {
-                refreshInterval = setInterval(() => {
-                    fetchExperiments();
-                    loadData();
-                }, 5000);
+        // Auto-refresh
+        document.getElementById('autoRefreshBtn').addEventListener('click', () => {
+            autoRefresh = !autoRefresh;
+            const btn = document.getElementById('autoRefreshBtn');
+            if (autoRefresh) {
+                btn.classList.add('active');
+                btn.innerHTML = '<span class="pulse-dot"></span> Live';
+                refreshInterval = setInterval(refreshData, 5000);
             } else {
+                btn.classList.remove('active');
+                btn.innerHTML = 'Paused';
                 clearInterval(refreshInterval);
             }
         });
 
-        // Initial load
-        fetchExperiments();
+        // Sidebar toggle
+        document.getElementById('toggleSidebar').addEventListener('click', () => {
+            document.getElementById('sidebar').classList.toggle('collapsed');
+            setTimeout(() => window.dispatchEvent(new Event('resize')), 350);
+        });
 
-        // Start auto-refresh
-        refreshInterval = setInterval(() => {
+        function refreshData() {
             fetchExperiments();
-            if (selectedExperiments.size > 0) {
-                loadData();
-            }
-        }, 5000);
+            if (selectedExperiments.size > 0) loadData();
+        }
+
+        // Init
+        fetchExperiments();
+        refreshInterval = setInterval(refreshData, 5000);
     </script>
 </body>
 </html>
